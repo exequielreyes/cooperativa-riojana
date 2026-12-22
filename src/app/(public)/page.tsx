@@ -3,6 +3,8 @@ import Image from "next/image";
 import { prisma } from "@/lib/db";
 import { formatDate, limpiarMarkdown } from "@/lib/utils";
 
+export const dynamic = "force-dynamic";
+
 // TODO: reemplazar por fetch a /api/noticias y /api/talleres (últimas publicadas)
 // const ultimasNoticias = [
 //   { slug: "nueva-inversion-tecnologica", titulo: "Nueva Inversión Tecnológica en la Planta de Procesamiento", categoria: "Producción" },

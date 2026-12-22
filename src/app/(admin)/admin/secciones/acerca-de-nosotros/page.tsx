@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { CONTENIDO_NOSOTROS_DEFAULT, type ValorInstitucional, type IniciativaSocial } from "@/lib/contenidoNosotrosDefault";
 import { EditarNosotrosForm } from "@/components/admin/EditarNosotrosForm";
 
+export const dynamic = "force-dynamic";
+
 export default async function AcercaDeNosotrosAdminPage() {
   const contenido = await prisma.contenidoNosotros.upsert({
     where: { id: "singleton" },

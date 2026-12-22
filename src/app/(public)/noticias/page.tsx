@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { formatDate, limpiarMarkdown } from "@/lib/utils";
 import { Pagination } from "@/components/noticias/Pagination";
 
+export const dynamic = "force-dynamic";
+
 const PAGE_SIZE = 6;
 
 

@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/db";
 import { GestorFaqs } from "@/components/admin/GestorFaqs";
 
+export const dynamic = "force-dynamic";
+
 export default async function ContactoAdminPage() {
   const faqs = await prisma.preguntaFrecuente.findMany({ orderBy: { orden: "asc" } });
   return (

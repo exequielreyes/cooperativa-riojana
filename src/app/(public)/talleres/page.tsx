@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/db";
 import { TalleresPublicosView, TallerPublico } from "@/components/talleres/TalleresPublicosView";
 
+export const dynamic = "force-dynamic";
+
 export default async function TalleresPage() {
   const talleresRaw = await prisma.taller.findMany({
     where: { estado: "ACTIVO" },

@@ -5,6 +5,8 @@ import { MissionVision } from "@/components/nosotros/MissionVision";
 import { OurOrigins } from "@/components/nosotros/OurOrigins";
 import { SocialCommitment } from "@/components/nosotros/SocialCommitment";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Quiénes Somos | Cooperativa Riojana",
   description:

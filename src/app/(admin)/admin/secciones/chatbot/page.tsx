@@ -1,5 +1,8 @@
 import { GestorChatbot } from "@/components/admin/GestorChatBot";
 import { prisma } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
 export default async function ChatbotAdminPage() {
   const respuestas = await prisma.chatbotRespuesta.findMany({ orderBy: { orden: "asc" } });
   return (

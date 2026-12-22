@@ -2,6 +2,8 @@ import { ContactForm } from "@/components/contacto/ContactForm";
 import { ContactInfo } from "@/components/contacto/ContactInfo";
 import { FAQSection } from "@/components/contacto/FAQSection";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Contacto | Cooperativa Riojana",
   description:
