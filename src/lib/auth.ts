@@ -77,7 +77,7 @@ export const authOptions: NextAuthOptions = {
         // Lanzar un error (y no devolver {}) es lo que hace que next-auth borre la cookie.
         const usuario = await prisma.usuario.findUnique({
           where: { id: token.sub },
-          select: { activo: true, rol: true, passwordHash: true, socio: { select: { id: true } } },
+          select: { activo: true, rol: true, email: true, passwordHash: true, socio: { select: { id: true } } },
         });
         if (
           !usuario ||
@@ -87,6 +87,7 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Sesión revocada");
         }
         token.rol = usuario.rol;
+        token.email = usuario.email;
         token.socioId = usuario.socio?.id ?? null;
       }
       if (trigger === "update" && session?.fotoUrl !== undefined) {

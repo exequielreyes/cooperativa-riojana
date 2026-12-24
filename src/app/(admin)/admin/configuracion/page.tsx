@@ -8,7 +8,7 @@ export default async function AdminConfiguracionPage() {
   const session = await getServerSession(authOptions);
   const esSuperAdmin = session?.user.rol === "SUPER_ADMIN";
 
-  const [usuarios, configuracion] = await Promise.all([
+  const [usuarios, configuracion, usuarioActual] = await Promise.all([
     prisma.usuario.findMany({
       where: {
         rol: {
@@ -32,6 +32,12 @@ export default async function AdminConfiguracionPage() {
       update: {},
       create: { id: "singleton" },
     }),
+    session?.user.id
+      ? prisma.usuario.findUnique({
+          where: { id: session.user.id },
+          select: { email: true },
+        })
+      : Promise.resolve(null),
   ]);
 
   return (
@@ -41,6 +47,7 @@ export default async function AdminConfiguracionPage() {
       <InformacionCooperativaCard
         cbuInicial={configuracion.cbu ?? ""}
         aliasInicial={configuracion.alias ?? ""}
+        emailInicial={usuarioActual?.email ?? session?.user.email ?? ""}
       />
 
       {esSuperAdmin && <GestorCuentasAvanzado usuarios={usuarios} />}

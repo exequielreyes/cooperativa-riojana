@@ -9,11 +9,13 @@ import { PasswordInput } from "@/components/ui/PasswordInput";
 interface InformacionCooperativaCardProps {
   cbuInicial: string;
   aliasInicial: string;
+  emailInicial?: string;
 }
 
 export function InformacionCooperativaCard({
   cbuInicial,
   aliasInicial,
+  emailInicial = "",
 }: InformacionCooperativaCardProps) {
   const router = useRouter();
 
@@ -22,6 +24,7 @@ export function InformacionCooperativaCard({
   const [cbu, setCbu] = useState(cbuInicial);
   const [alias, setAlias] = useState(aliasInicial);
 
+  const [emailAdmin, setEmailAdmin] = useState(emailInicial);
   const [passwordActual, setPasswordActual] = useState("");
   const [passwordNueva, setPasswordNueva] = useState("");
   const [confirmarPassword, setConfirmarPassword] = useState("");
@@ -29,6 +32,9 @@ export function InformacionCooperativaCard({
   const [guardando, setGuardando] = useState(false);
   const [mensajeExito, setMensajeExito] = useState<string | null>(null);
   const [mensajeError, setMensajeError] = useState<string | null>(null);
+
+  const emailModificado =
+    emailAdmin.trim().toLowerCase() !== emailInicial.trim().toLowerCase();
 
   // Auto-cierre del cartel verde a los 5 segundos
   useEffect(() => {
@@ -45,10 +51,28 @@ export function InformacionCooperativaCard({
     setMensajeExito(null);
     setMensajeError(null);
 
+    const emailLimpio = emailAdmin.trim().toLowerCase();
+    const quiereCambiarEmail =
+      emailInicial !== "" && emailLimpio !== emailInicial.trim().toLowerCase();
+
     const quiereCambiarPassword =
-      passwordActual.trim() !== "" ||
       passwordNueva.trim() !== "" ||
-      confirmarPassword.trim() !== "";
+      confirmarPassword.trim() !== "" ||
+      (!quiereCambiarEmail && passwordActual.trim() !== "");
+
+    if (quiereCambiarEmail) {
+      if (!emailLimpio || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpio)) {
+        setMensajeError("Ingresá un correo electrónico válido para el administrador.");
+        setGuardando(false);
+        return;
+      }
+
+      if (!passwordActual) {
+        setMensajeError("Para cambiar el correo electrónico del administrador ingresá tu contraseña actual.");
+        setGuardando(false);
+        return;
+      }
+    }
 
     if (quiereCambiarPassword) {
       if (!passwordActual || !passwordNueva || !confirmarPassword) {
@@ -86,6 +110,24 @@ export function InformacionCooperativaCard({
         return;
       }
 
+      if (quiereCambiarEmail) {
+        const resEmail = await fetch("/api/perfil/email", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: emailLimpio,
+            passwordActual,
+          }),
+        });
+
+        if (!resEmail.ok) {
+          const dataEmail = await resEmail.json().catch(() => null);
+          setGuardando(false);
+          setMensajeError(dataEmail?.error ?? "No se pudo cambiar el correo electrónico.");
+          return;
+        }
+      }
+
       if (quiereCambiarPassword) {
         const resPass = await fetch("/api/perfil/password", {
           method: "PATCH",
@@ -102,12 +144,20 @@ export function InformacionCooperativaCard({
           setMensajeError(dataPass?.error ?? "No se pudo cambiar la contraseña.");
           return;
         }
+      }
 
+      if (quiereCambiarEmail || quiereCambiarPassword) {
         setGuardando(false);
         setPasswordActual("");
         setPasswordNueva("");
         setConfirmarPassword("");
-        setMensajeExito("¡Contraseña actualizada! Cerrando sesión...");
+        const mensaje =
+          quiereCambiarEmail && quiereCambiarPassword
+            ? "¡Correo y contraseña actualizados! Cerrando sesión para ingresar con tus nuevas credenciales..."
+            : quiereCambiarEmail
+            ? "¡Correo del administrador actualizado! Cerrando sesión para ingresar con tu nuevo correo..."
+            : "¡Contraseña actualizada! Cerrando sesión...";
+        setMensajeExito(mensaje);
         setTimeout(() => {
           signOut({ callbackUrl: "/login" });
         }, 1200);
@@ -225,14 +275,34 @@ export function InformacionCooperativaCard({
           </div>
         </div>
 
-        <div className="border-t border-surface-border pt-4">
-          <p className="mb-3 text-xs font-semibold text-primary-dark">
-            Cambiar Contraseña del Administrador
+        <div className="border-t border-surface-border pt-4 space-y-4">
+          <p className="text-xs font-semibold text-primary-dark">
+            Credenciales del Administrador (Correo y Contraseña)
           </p>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-gray-600">
+              Correo Electrónico del Administrador
+            </label>
+            <input
+              type="email"
+              className="input sm:max-w-md"
+              value={emailAdmin}
+              onChange={(e) => setEmailAdmin(e.target.value)}
+              placeholder="admin@cooperativariojana.ar"
+            />
+            <p className="mt-1 text-[11px] text-gray-400">
+              {emailModificado
+                ? "Para confirmar el cambio de correo, ingresá tu contraseña actual abajo y hacé clic en Guardar Cambios."
+                : "Correo utilizado para iniciar sesión y recuperar la contraseña del panel administrativo."}
+            </p>
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-semibold text-gray-600">
                 Contraseña Actual
+                {emailModificado && <span className="ml-1 text-amber-600">*</span>}
               </label>
               <PasswordInput
                 value={passwordActual}
