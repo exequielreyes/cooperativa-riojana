@@ -3,18 +3,14 @@ import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { GestorFaqs } from "@/components/admin/GestorFaqs";
 import { EditarInfoContactoForm } from "@/components/admin/EditarInfoContactoForm";
-import { INFORMACION_CONTACTO_DEFAULT } from "@/lib/informacionContactoDefault";
+import { obtenerInformacionContacto } from "@/lib/informacionContacto";
 
 export const dynamic = "force-dynamic";
 
 export default async function ContactoAdminPage() {
   const [faqs, infoContacto] = await Promise.all([
     prisma.preguntaFrecuente.findMany({ orderBy: { orden: "asc" } }),
-    prisma.informacionContacto.upsert({
-      where: { id: "singleton" },
-      update: {},
-      create: INFORMACION_CONTACTO_DEFAULT,
-    }),
+    obtenerInformacionContacto(),
   ]);
 
   return (

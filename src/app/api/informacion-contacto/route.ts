@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/db";
 import { z } from "zod";
-import { INFORMACION_CONTACTO_DEFAULT } from "@/lib/informacionContactoDefault";
+import {
+  guardarInformacionContacto,
+  obtenerInformacionContacto,
+} from "@/lib/informacionContacto";
 
 function esEditor(rol?: string) {
   return rol === "SUPER_ADMIN" || rol === "EDITOR_CONTENIDOS";
@@ -22,11 +24,7 @@ const infoContactoSchema = z.object({
 });
 
 export async function GET() {
-  const info = await prisma.informacionContacto.upsert({
-    where: { id: "singleton" },
-    update: {},
-    create: INFORMACION_CONTACTO_DEFAULT,
-  });
+  const info = await obtenerInformacionContacto();
   return NextResponse.json(info);
 }
 
@@ -46,11 +44,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    const info = await prisma.informacionContacto.upsert({
-      where: { id: "singleton" },
-      update: parsed.data,
-      create: { id: "singleton", ...parsed.data },
-    });
+    const info = await guardarInformacionContacto(parsed.data);
 
     revalidatePath("/contacto");
     revalidatePath("/admin/secciones/contacto");

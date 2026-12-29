@@ -1,13 +1,8 @@
 import { MapPin, Phone, Mail, Clock, MessageSquareText } from "lucide-react";
-import { prisma } from "@/lib/db";
-import { INFORMACION_CONTACTO_DEFAULT } from "@/lib/informacionContactoDefault";
+import { obtenerInformacionContacto } from "@/lib/informacionContacto";
 
 export async function ContactInfo() {
-  const info = await prisma.informacionContacto.upsert({
-    where: { id: "singleton" },
-    update: {},
-    create: INFORMACION_CONTACTO_DEFAULT,
-  });
+  const info = await obtenerInformacionContacto();
 
   const items = [
     {
