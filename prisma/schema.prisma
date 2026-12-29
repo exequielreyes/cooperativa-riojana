@@ -298,6 +298,21 @@ model ContenidoNosotros {
   @@map("contenido_nosotros")
 }
 
+model InformacionContacto {
+  id             String   @id @default("singleton")
+  sedeTitulo     String   @default("Sede Central")
+  sedeTexto      String   @db.Text
+  telefonoTitulo String   @default("Atención Telefónica")
+  telefonoTexto  String   @db.Text
+  emailTitulo    String   @default("Consultas Digitales")
+  emailTexto     String   @db.Text
+  horarioTitulo  String   @default("Horario Presencial")
+  horarioTexto   String   @db.Text
+  updatedAt      DateTime @updatedAt
+
+  @@map("informacion_contacto")
+}
+
 model PasswordResetToken {
   id        String    @id @default(cuid())
   usuarioId String
