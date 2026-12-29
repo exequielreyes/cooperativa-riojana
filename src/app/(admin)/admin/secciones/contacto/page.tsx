@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { GestorFaqs } from "@/components/admin/GestorFaqs";
 import { EditarInfoContactoForm } from "@/components/admin/EditarInfoContactoForm";
@@ -18,6 +20,13 @@ export default async function ContactoAdminPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-10">
       <div>
+        <Link
+          href="/admin/secciones"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary-dark"
+        >
+          <ArrowLeft size={14} />
+          Volver a Secciones
+        </Link>
         <h1 className="mb-1 text-2xl font-semibold text-primary-dark">Preguntas Frecuentes</h1>
         <p className="mb-6 text-sm text-gray-500">
           Se muestran en ese orden en la página pública de Contacto.
